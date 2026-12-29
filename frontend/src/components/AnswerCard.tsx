@@ -163,7 +163,7 @@ const AnswerCard = ({ response, turnId, topK, expanded, onToggle }: AnswerCardPr
       </button>
       <div id={`answer-${turnId}`} hidden={!expanded}>
         {expanded && <Tabs defaultValue="answer">
-          <TabsList className="h-auto w-full justify-start gap-1 rounded-none border-y border-border bg-muted/50 px-3 py-1.5 sm:px-5">
+          <TabsList className="h-auto w-full justify-start gap-1 overflow-x-auto rounded-none border-y border-border bg-muted/50 px-3 py-1.5 sm:px-5">
             <TabsTrigger value="answer" className="px-3 text-xs sm:text-sm">Answer</TabsTrigger>
             <TabsTrigger value="pipeline" className="gap-1.5 px-3 text-xs sm:text-sm"><GitFork className="size-3.5" aria-hidden="true" /> Pipeline</TabsTrigger>
             <TabsTrigger value="json" className="gap-1.5 px-3 text-xs sm:text-sm"><Braces className="size-3.5" aria-hidden="true" /> Raw JSON</TabsTrigger>

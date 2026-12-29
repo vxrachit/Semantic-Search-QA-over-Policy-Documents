@@ -15,7 +15,7 @@ function InfoPage({ title, intro, children }: { title: string; intro: string; ch
   return (
     <main id="main-content" className="mx-auto w-full max-w-4xl flex-1 px-5 pb-12 pt-10 sm:px-8 sm:pb-16 sm:pt-14">
       <header className="mb-7 border-b border-border pb-6">
-        <h1 className="display-serif text-5xl leading-none tracking-[-0.055em] sm:text-6xl">{title}</h1>
+        <h1 className="display-serif text-4xl leading-none tracking-[-0.055em] sm:text-6xl">{title}</h1>
         <p className="mt-4 max-w-2xl text-sm leading-relaxed text-muted-foreground sm:text-base">{intro}</p>
       </header>
       <div className="space-y-6 rounded-2xl border bg-card p-5 text-sm leading-relaxed text-muted-foreground sm:p-7">

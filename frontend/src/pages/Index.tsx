@@ -84,14 +84,14 @@ const capabilities = [
 const highlights = ['Hybrid Retrieval', 'Page-Level Citations', 'Markdown & JSON Export'];
 
 const Index = () => (
-  <main id="main-content" className="mx-auto w-full max-w-7xl flex-1 px-5 pb-16 sm:px-8 lg:px-12">
+  <main id="main-content" className="mx-auto w-full max-w-7xl flex-1 overflow-x-hidden px-5 pb-16 sm:px-8 lg:px-12">
     <section className="grid min-h-[calc(100svh-7rem)] items-center gap-10 pb-14 pt-12 sm:gap-14 sm:pb-20 sm:pt-16 lg:grid-cols-[1.08fr_1fr] lg:pb-24 lg:pt-16">
       <div className="animate-fade-in-up">
         <p className="mb-6 flex items-center gap-2.5 text-xs font-semibold uppercase tracking-[0.19em] text-muted-foreground">
           <span className="h-px w-7 bg-primary" aria-hidden="true" />
           Document research
         </p>
-        <h1 className="display-serif max-w-[12ch] text-[clamp(3.5rem,6.8vw,6.4rem)] leading-[0.94] tracking-[-0.062em]">
+        <h1 className="display-serif max-w-[12ch] text-[clamp(2.75rem,6.8vw,6.4rem)] leading-[0.95] tracking-[-0.06em]">
           Find answers in <em className="font-normal text-primary">your PDFs.</em>
         </h1>
         <p className="mt-7 max-w-xl text-base leading-relaxed text-muted-foreground sm:text-lg">
