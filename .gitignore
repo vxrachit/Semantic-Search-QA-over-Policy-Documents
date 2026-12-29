@@ -1,5 +1,9 @@
-.venv
+.venv/
 .env
+.env.*
+!.env.example
+.models/
+data/
 __pycache__/
 *.py[cod]
 *$py.class
