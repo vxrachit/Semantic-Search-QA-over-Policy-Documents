@@ -1,5 +1,5 @@
 import { useEffect, type ReactNode } from 'react';
-import { ArrowUpRight } from 'lucide-react';
+import { ArrowUpRight, Mail } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { Button } from '@/components/ui/button';
 
@@ -50,11 +50,27 @@ export function About() {
 
 export function Contact() {
   return (
-    <InfoPage title="Contact" intro="Use the project’s GitHub repository to report bugs or suggest improvements.">
+    <InfoPage title="Contact" intro="Use the project’s GitHub repository or email to report bugs, ask questions, or suggest improvements.">
       <Topic title="Report a problem">
         <p>Include the page or feature you used, what you expected, and what happened. GitHub issues are public. Leave out private documents, browser IDs, credentials, and personal information.</p>
       </Topic>
-      <Button asChild className="gap-2 rounded-full"><a href={`${repository}/issues`}>Open GitHub issues <ArrowUpRight className="size-4" aria-hidden="true" /></a></Button>
+      <Topic title="Email">
+        <p>
+          For direct inquiries or feedback, reach out at{' '}
+          <a href="mailto:mail@vxrachit.is-a.dev" className="font-medium text-primary underline underline-offset-4 hover:text-primary/80">
+            mail@vxrachit.is-a.dev
+          </a>
+          .
+        </p>
+      </Topic>
+      <div className="flex flex-wrap gap-3">
+        <Button asChild className="gap-2 rounded-full">
+          <a href={`${repository}/issues`}>Open GitHub issues <ArrowUpRight className="size-4" aria-hidden="true" /></a>
+        </Button>
+        <Button asChild variant="outline" className="gap-2 rounded-full">
+          <a href="mailto:mail@vxrachit.is-a.dev"><Mail className="size-4" aria-hidden="true" /> Email</a>
+        </Button>
+      </div>
     </InfoPage>
   );
 }
