@@ -102,3 +102,51 @@ export function deleteChat(history: ChatHistory, chatId: string): ChatHistory {
   const chats = history.chats.filter(chat => chat.id !== chatId);
   return { activeId: history.activeId === chatId ? chats[0]?.id ?? null : history.activeId, chats };
 }
+
+export function chatExportFilename(chat: Chat, extension: 'md' | 'json'): string {
+  const firstQuestion = chat.turns[0]?.question ?? '';
+  const slug = firstQuestion
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/^-+|-+$/g, '')
+    .slice(0, 42);
+  return `${slug || 'chatqa-export'}.${extension}`;
+}
+
+export function formatChatAsMarkdown(chat: Chat): string {
+  const title = chat.turns[0]?.question.trim() || 'ChatQA Conversation';
+  const lines: string[] = [
+    `# ${title}`,
+    '',
+    `Exported from ChatQA · ${chat.turns.length} ${chat.turns.length === 1 ? 'turn' : 'turns'}`,
+    '',
+  ];
+
+  chat.turns.forEach((turn, index) => {
+    lines.push('---', '', `## ${index + 1}. ${turn.question.trim()}`, '');
+    lines.push(`*Asked: ${turn.askedAt} · Top K: ${turn.topK}*`, '');
+
+    if (turn.response) {
+      lines.push('### Answer', '', turn.response.answer.trim(), '');
+      if (turn.response.sources.length > 0) {
+        lines.push('### Sources', '');
+        turn.response.sources.forEach((source, sourceIndex) => {
+          const badge = source.citation ?? sourceIndex + 1;
+          const score = Number.isFinite(source.score) ? source.score.toFixed(4) : String(source.score);
+          const preview = source.preview.replace(/\s+/g, ' ').trim();
+          lines.push(`- **[${badge}] ${source.doc_name}** (Page ${source.page}, score ${score})`);
+          if (preview) lines.push(`  > ${preview}`);
+        });
+        lines.push('');
+      }
+    } else {
+      lines.push('### Error', '', turn.error, '');
+    }
+  });
+
+  return lines.join('\n').trimEnd() + '\n';
+}
+
+export function formatChatAsJson(chat: Chat, exportedAt = new Date().toISOString()): string {
+  return JSON.stringify({ exportedAt, chat }, null, 2) + '\n';
+}

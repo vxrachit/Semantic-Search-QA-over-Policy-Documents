@@ -1,13 +1,25 @@
 import { useEffect, useRef, useState } from 'react';
-import { BookOpen, Loader2, MessageSquare, Plus, ShieldAlert, Trash2 } from 'lucide-react';
+import { BookOpen, Download, FileJson, FileText, Loader2, MessageSquare, Plus, ShieldAlert, Trash2 } from 'lucide-react';
+import { toast } from 'sonner';
 import AnswerCard from '@/components/AnswerCard';
 import FileIngestForm from '@/components/FileIngestForm';
 import QueryForm from '@/components/QueryForm';
 import RetrievalSettingsPanel from '@/components/RetrievalSettingsPanel';
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
+import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
 import { getBrowserUserId } from '@/lib/browser-user-id';
-import { appendTurn, deleteChat, loadHistory, saveHistory, type ChatTurn, type QueryTurn } from '@/lib/chat-history';
+import {
+  appendTurn,
+  chatExportFilename,
+  deleteChat,
+  formatChatAsJson,
+  formatChatAsMarkdown,
+  loadHistory,
+  saveHistory,
+  type ChatTurn,
+  type QueryTurn,
+} from '@/lib/chat-history';
 import { canEditGeminiKey, canUseGeminiKey, emptyGeminiSession, geminiQueryOptions, loadGeminiSession, saveGeminiSession, type GeminiSession } from '@/lib/gemini-session';
 import { loadRetrievalSettings, queryParameters, saveRetrievalSettings, searchModes } from '@/lib/retrieval-settings';
 
@@ -115,6 +127,23 @@ const Workspace = () => {
     request.current = null;
   };
 
+  const exportActiveChat = (format: 'md' | 'json') => {
+    if (!activeChat) return;
+    const isMarkdown = format === 'md';
+    const content = isMarkdown ? formatChatAsMarkdown(activeChat) : formatChatAsJson(activeChat);
+    const filename = chatExportFilename(activeChat, format);
+    const blob = new Blob([content], { type: isMarkdown ? 'text/markdown;charset=utf-8' : 'application/json;charset=utf-8' });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = filename;
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+    URL.revokeObjectURL(url);
+    toast.success(`Exported ${filename}`);
+  };
+
   return (
     <main id="main-content" className="mx-auto w-full max-w-7xl flex-1 px-5 pb-10 pt-7 sm:px-8 lg:px-12">
       <div className="mb-5 flex flex-wrap items-end justify-between gap-3 border-b border-border pb-4">
@@ -124,6 +153,30 @@ const Workspace = () => {
         </div>
         <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
           <span className="text-xs text-muted-foreground">{searchModes[retrievalSettings.searchMode]} · Top {retrievalSettings.topK}</span>
+          <DropdownMenu>
+            <DropdownMenuTrigger asChild>
+              <Button
+                size="sm"
+                variant="outline"
+                className="gap-1.5 rounded-full px-3"
+                disabled={!activeChat || Boolean(pending)}
+                aria-label="Export active chat"
+              >
+                <Download className="size-3.5" aria-hidden="true" />
+                Export chat
+              </Button>
+            </DropdownMenuTrigger>
+            <DropdownMenuContent align="end" className="w-48">
+              <DropdownMenuItem onClick={() => exportActiveChat('md')} className="gap-2">
+                <FileText className="size-4 text-primary" aria-hidden="true" />
+                Markdown (.md)
+              </DropdownMenuItem>
+              <DropdownMenuItem onClick={() => exportActiveChat('json')} className="gap-2">
+                <FileJson className="size-4 text-primary" aria-hidden="true" />
+                JSON (.json)
+              </DropdownMenuItem>
+            </DropdownMenuContent>
+          </DropdownMenu>
           <RetrievalSettingsPanel
             settings={retrievalSettings}
             gemini={gemini}
