@@ -1,249 +1,54 @@
-import { useState, useEffect } from 'react';
-import StatusBadge from '@/components/StatusBadge';
-import FileIngestForm from '@/components/FileIngestForm';
-import QueryForm from '@/components/QueryForm';
-import AnswerCard from '@/components/AnswerCard';
+import { ArrowUpRight, Files, Search, Quote } from 'lucide-react';
+import { Link } from 'react-router-dom';
 import { Button } from '@/components/ui/button';
-import { Card } from '@/components/ui/card';
-import { ArrowDown, Sparkles, Database, Search, FileText, Zap, BookOpen } from 'lucide-react';
 
-interface QueryResponse {
-  answer: string;
-  sources: Array<{
-    doc_name: string;
-    page: number;
-    score: number;
-    preview: string;
-  }>;
-}
+const features = [
+  { icon: Files, title: 'Bring your PDFs', description: 'Use policy documents, handbooks, or research notes.' },
+  { icon: Search, title: 'Search by meaning', description: 'Ask in plain language. ChatQA matches meaning and keywords.' },
+  { icon: Quote, title: 'Check the source', description: 'See the page number and excerpt behind each citation.' },
+];
 
-const Index = () => {
-  const [queryResults, setQueryResults] = useState<QueryResponse | null>(null);
-  const [isBackendHealthy, setIsBackendHealthy] = useState<boolean>(false);
-
-  const handleQueryResults = (results: QueryResponse) => {
-    setQueryResults(results);
-  };
-
-  // Scroll animation observer
-  useEffect(() => {
-    const observer = new IntersectionObserver(
-      (entries) => {
-        entries.forEach((entry) => {
-          if (entry.isIntersecting) {
-            entry.target.classList.add('in-view');
-          }
-        });
-      },
-      { threshold: 0.1, rootMargin: '0px 0px -50px 0px' }
-    );
-
-    const elements = document.querySelectorAll('.animate-on-scroll');
-    elements.forEach((el) => observer.observe(el));
-
-    return () => observer.disconnect();
-  }, []);
-
-  const scrollToSection = (id: string) => {
-    document.getElementById(id)?.scrollIntoView({ behavior: 'smooth' });
-  };
-
-  return (
-    <div className="min-h-screen bg-gradient-to-br from-gray-50 via-blue-50 to-gray-100">
-      {/* Navigation Header */}
-      <header className="fixed top-0 w-full bg-white/80 backdrop-blur-md border-b border-border z-50">
-        <div className="max-w-7xl mx-auto px-6 py-4">
-          <div className="flex items-center justify-between">
-            <div className="flex items-center gap-3">
-              <div className="w-8 h-8 bg-gradient-to-br from-primary to-primary-glow rounded-lg flex items-center justify-center">
-                <Sparkles className="w-4 h-4 text-white" />
-              </div>
-              <h1 className="text-xl font-bold gradient-text">
-                CHATQA
-              </h1>
-            </div>
-            <StatusBadge onStatusChange={setIsBackendHealthy} />
+const Index = () => (
+  <main id="main-content" className="mx-auto w-full max-w-7xl flex-1 px-5 pb-10 sm:px-8 lg:px-12">
+    <section className="grid items-center gap-10 pb-12 pt-12 sm:gap-14 sm:pb-16 sm:pt-16 lg:grid-cols-[1.04fr_1fr] lg:pb-20 lg:pt-14">
+      <div>
+        <p className="mb-6 flex items-center gap-2.5 text-xs font-semibold uppercase tracking-[0.19em] text-muted-foreground">
+          <span className="h-px w-7 bg-primary" aria-hidden="true" />
+          Document research
+        </p>
+        <h1 className="display-serif max-w-[12ch] text-[clamp(3.35rem,6.4vw,6rem)] leading-[0.95] tracking-[-0.062em]">
+          Find answers in <em className="font-normal text-primary">your PDFs.</em>
+        </h1>
+        <p className="mt-7 max-w-md text-base leading-relaxed text-muted-foreground sm:text-lg">
+          Ask a question about your documents and get an answer you can trace back to the page it came from.
+        </p>
+        <Button asChild size="lg" className="mt-8 h-12 gap-3 rounded-full px-6">
+          <Link to="/workspace">Go to workspace <ArrowUpRight className="size-4" aria-hidden="true" /></Link>
+        </Button>
+      </div>
+      <div className="relative isolate aspect-[6/5] overflow-hidden rounded-[1.5rem] bg-[#2a222b] shadow-[0_22px_55px_-35px_rgba(51,29,39,0.65)] lg:aspect-[7/6]">
+        <img
+          src="/document-study.webp"
+          alt="A stack of research papers with a burnt-orange page marker"
+          className="absolute inset-0 size-full object-cover"
+          fetchPriority="high"
+        />
+      </div>
+    </section>
+    <section aria-label="How ChatQA works" className="grid gap-7 border-y border-border py-8 sm:grid-cols-3 sm:gap-8 sm:py-9">
+      {features.map(({ icon: Icon, title, description }) => (
+        <article key={title} className="flex items-start gap-3.5">
+          <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-accent text-primary">
+            <Icon className="size-[18px]" aria-hidden="true" />
+          </span>
+          <div>
+            <h2 className="text-sm font-semibold text-foreground">{title}</h2>
+            <p className="mt-1 max-w-[29ch] text-sm leading-relaxed text-muted-foreground">{description}</p>
           </div>
-        </div>
-      </header>
-
-      {/* Hero Section (keep as earlier) */}
-      <section className="relative pt-20 pb-32 bg-gradient-to-br from-background via-accent/20 to-background overflow-hidden">
-        <div className="absolute inset-0 bg-grid-pattern opacity-5"></div>
-        <div className="max-w-7xl mx-auto px-6 relative">
-          <div className="text-center max-w-4xl mx-auto">
-            <div className="animate-fade-in-up">
-              <h1 className="text-5xl md:text-6xl font-bold mb-6 leading-tight">
-                <span className="gradient-text">Intelligent Document</span>
-                <br />
-                <span className="text-foreground">Query System</span>
-              </h1>
-              <p className="text-xl text-muted-foreground mb-8 max-w-2xl mx-auto leading-relaxed">
-                Transform your PDF documents into an intelligent knowledge base. 
-                Upload, query, and get instant AI-powered answers from your content.
-              </p>
-            </div>
-            
-            <div className="animate-fade-in-left flex flex-col sm:flex-row gap-4 justify-center mb-12">
-              <Button 
-                size="lg" 
-                className="px-8 py-3 text-lg hover-lift animate-glow"
-                onClick={() => scrollToSection('upload-section')}
-              >
-                <FileText className="w-5 h-5 mr-2" />
-                Upload Documents
-              </Button>
-              <Button 
-                variant="outline" 
-                size="lg" 
-                className="px-8 py-3 text-lg hover-lift"
-                onClick={() => scrollToSection('query-section')}
-              >
-                <Search className="w-5 h-5 mr-2" />
-                Start Querying
-              </Button>
-            </div>
-
-            <div className="animate-fade-in-right">
-              <Button
-                variant="ghost"
-                className="animate-bounce"
-                onClick={() => scrollToSection('features-section')}
-              >
-                <ArrowDown className="w-5 h-5" />
-              </Button>
-            </div>
-          </div>
-        </div>
-        
-        {/* Floating Elements */}
-        <div className="absolute top-20 left-10 animate-float">
-          <div className="w-16 h-16 bg-primary/10 rounded-full flex items-center justify-center">
-            <Database className="w-8 h-8 text-primary" />
-          </div>
-        </div>
-        <div className="absolute top-40 right-10 animate-float" style={{ animationDelay: '2s' }}>
-          <div className="w-12 h-12 bg-success/10 rounded-full flex items-center justify-center">
-            <Zap className="w-6 h-6 text-success" />
-          </div>
-        </div>
-      </section>
-
-      {/* Below Hero Section: new professional UI */}
-      <section id="features-section" className="py-20 bg-gray-100">
-        <div className="max-w-7xl mx-auto px-6">
-          <div className="text-center mb-16">
-            <h2 className="text-4xl font-extrabold mb-4 text-blue-700">Powerful Features</h2>
-            <p className="text-lg text-gray-600 max-w-2xl mx-auto font-medium">
-              Everything you need to transform your documents into an intelligent, searchable knowledge base.
-            </p>
-          </div>
-          <div className="grid md:grid-cols-3 gap-10">
-            <div className="text-center hover:scale-105 transition-transform bg-white/80 backdrop-blur-md p-8 rounded-2xl shadow-lg border border-blue-100">
-              <div className="w-16 h-16 bg-blue-400/20 rounded-2xl flex items-center justify-center mx-auto mb-4 shadow">
-                <FileText className="w-8 h-8 text-blue-600" />
-              </div>
-              <h3 className="text-xl font-semibold mb-2 text-blue-700">Smart Upload</h3>
-              <p className="text-gray-600 font-medium">Drag and drop PDF files with automatic processing and chunking.</p>
-            </div>
-            <div className="text-center hover:scale-105 transition-transform bg-white/80 backdrop-blur-md p-8 rounded-2xl shadow-lg border border-green-100">
-              <div className="w-16 h-16 bg-green-400/20 rounded-2xl flex items-center justify-center mx-auto mb-4 shadow">
-                <Search className="w-8 h-8 text-green-600" />
-              </div>
-              <h3 className="text-xl font-semibold mb-2 text-green-700">Intelligent Search</h3>
-              <p className="text-gray-600 font-medium">AI-powered semantic search across all your documents.</p>
-            </div>
-            <div className="text-center hover:scale-105 transition-transform bg-white/80 backdrop-blur-md p-8 rounded-2xl shadow-lg border border-yellow-100">
-              <div className="w-16 h-16 bg-yellow-400/20 rounded-2xl flex items-center justify-center mx-auto mb-4 shadow">
-                <Sparkles className="w-8 h-8 text-yellow-600" />
-              </div>
-              <h3 className="text-xl font-semibold mb-2 text-yellow-700">Smart Answers</h3>
-              <p className="text-gray-600 font-medium">Get comprehensive answers with source citations.</p>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      <main className="max-w-7xl mx-auto px-6 py-20">
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-12 mb-16">
-          <div id="upload-section" className="bg-white/80 backdrop-blur-md p-8 rounded-2xl shadow-lg border border-blue-100">
-            <FileIngestForm />
-          </div>
-          <div id="query-section" className="bg-white/80 backdrop-blur-md p-8 rounded-2xl shadow-lg border border-green-100">
-            <QueryForm onResults={handleQueryResults} />
-          </div>
-        </div>
-        {queryResults && (
-          <div className="max-w-3xl mx-auto py-10 px-4">
-            <div className="mt-8 space-y-6">
-              <AnswerCard answer={queryResults.answer} />
-              {queryResults.sources && queryResults.sources.length > 0 && (
-                <Card className="shadow-xl border-0 bg-gradient-to-br from-blue-100/30 to-white p-8 rounded-2xl">
-                  <div className="flex items-center gap-2 mb-4">
-                    <BookOpen className="h-5 w-5 text-blue-700" />
-                    <span className="font-semibold text-lg">Sources</span>
-                  </div>
-                  <ul className="space-y-4">
-                    {queryResults.sources.map((src, idx) => (
-                      <li key={idx} className="flex items-start gap-3">
-                        <div className="pt-1">
-                          <FileText className="h-5 w-5 text-gray-400" />
-                        </div>
-                        <div>
-                          <div className="font-semibold text-blue-700">{src.doc_name}</div>
-                          <div className="text-xs text-gray-500 mb-1">
-                            Page <span className="font-bold">{src.page}</span> &middot; Score <span className="font-bold">{src.score.toFixed(2)}</span>
-                          </div>
-                          <div className="bg-gray-100 rounded p-2 text-sm text-gray-800">{src.preview}</div>
-                        </div>
-                      </li>
-                    ))}
-                  </ul>
-                </Card>
-              )}
-            </div>
-          </div>
-        )}
-      </main>
-
-      <footer className="border-t border-gray-200 bg-gray-100 mt-20">
-        <div className="max-w-7xl mx-auto px-6 py-12">
-          <div className="text-center">
-            <div className="flex items-center justify-center gap-2 mb-4">
-              <div className="w-7 h-7 bg-gradient-to-br from-blue-600 to-blue-400 rounded-md flex items-center justify-center shadow">
-                <Sparkles className="w-4 h-4 text-white" />
-              </div>
-              <span className="text-lg font-semibold bg-gradient-to-r from-blue-600 to-blue-400 bg-clip-text text-transparent">CHATQA</span>
-            </div>
-            <p className="text-gray-500 font-medium">
-              Professional document querying powered by AI
-            </p>
-            <p className="text-gray-500 font-medium">
-              &copy; 2025 vxRachit. All rights reserved.
-            </p>
-          </div>
-        </div>
-      </footer>
-      <style>
-        {`
-          .animate-bounce {
-            animation: bounce 1.2s infinite;
-          }
-          @keyframes bounce {
-            0%, 100% { transform: translateY(0);}
-            50% { transform: translateY(-10px);}
-          }
-          .animate-float {
-            animation: float 3s ease-in-out infinite;
-          }
-          @keyframes float {
-            0%, 100% { transform: translateY(0);}
-            50% { transform: translateY(-12px);}
-          }
-        `}
-      </style>
-    </div>
-  );
-};
+        </article>
+      ))}
+    </section>
+  </main>
+);
 
 export default Index;

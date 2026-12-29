@@ -6,18 +6,20 @@
 
 @layer base {
   :root {
-    /* Professional color palette - Deep blue theme */
-    --background: 0 0% 100%;
-    --foreground: 222 47% 11%;
+    --background: 38 44% 96%;
+    --foreground: 329 16% 15%;
 
     /* Card system with elegant elevation */
-    --card: 0 0% 100%;
-    --card-foreground: 222 47% 11%;
+    --card: 40 65% 99%;
+    --card-foreground: 329 16% 15%;
+    --popover: 40 65% 99%;
+    --popover-foreground: 329 16% 15%;
 
-    /* Professional brand colors - Deep blue */
-    --primary: 221 83% 53%;
+    --primary: 13 63% 39%;
     --primary-foreground: 0 0% 100%;
-    --primary-glow: 221 83% 65%;
+    --primary-glow: 17 81% 60%;
+    --destructive: 0 60% 40%;
+    --destructive-foreground: 0 0% 100%;
 
     /* Status indicators */
     --success: 142 76% 36%;
@@ -31,17 +33,17 @@
     --error-bg: 0 84% 95%;
 
     /* Neutral system */
-    --secondary: 210 40% 96%;
-    --secondary-foreground: 222 47% 11%;
-    --muted: 210 40% 96%;
-    --muted-foreground: 215 16% 47%;
-    --accent: 210 40% 98%;
-    --accent-foreground: 222 47% 11%;
+    --secondary: 24 52% 90%;
+    --secondary-foreground: 13 62% 25%;
+    --muted: 34 24% 92%;
+    --muted-foreground: 320 8% 36%;
+    --accent: 22 78% 92%;
+    --accent-foreground: 13 62% 25%;
 
     /* Interactive elements */
-    --border: 214 32% 91%;
-    --input: 0 0% 100%;
-    --ring: 221 83% 53%;
+    --border: 32 21% 83%;
+    --input: 32 19% 76%;
+    --ring: 13 63% 39%;
 
     /* Design tokens */
     --radius: 0.75rem;
@@ -133,6 +135,10 @@
 }
 
 @layer utilities {
+  .display-serif {
+    font-family: Georgia, 'Times New Roman', serif;
+  }
+
   /* Hero animations */
   .animate-fade-in-up {
     animation: fadeInUp 0.8s ease-out forwards;
@@ -183,6 +189,64 @@
     -webkit-background-clip: text;
     background-clip: text;
     -webkit-text-fill-color: transparent;
+  }
+}
+
+@layer components {
+  .answer-markdown {
+    overflow-wrap: anywhere;
+  }
+
+  .answer-markdown > * + * {
+    @apply mt-3;
+  }
+
+  .answer-markdown :is(h1, h2, h3, h4, h5, h6) {
+    @apply font-semibold leading-snug;
+  }
+
+  .answer-markdown :is(h1, h2) {
+    @apply text-lg;
+  }
+
+  .answer-markdown ul {
+    @apply list-disc space-y-1 pl-5;
+  }
+
+  .answer-markdown ol {
+    @apply list-decimal space-y-1 pl-5;
+  }
+
+  .answer-markdown a {
+    @apply font-semibold text-primary underline underline-offset-2;
+  }
+
+  .answer-markdown a[href*="-source-"] {
+    @apply rounded bg-accent px-1.5 py-0.5 text-xs no-underline hover:underline;
+  }
+
+  .answer-markdown blockquote {
+    @apply border-l-2 border-primary/50 pl-3 text-muted-foreground;
+  }
+
+  .answer-markdown :not(pre) > code {
+    @apply rounded bg-muted px-1 py-0.5 text-xs;
+  }
+
+  .answer-markdown pre {
+    @apply overflow-auto rounded-lg bg-muted p-3 text-xs;
+  }
+
+  .answer-markdown table {
+    @apply block overflow-x-auto text-left text-sm;
+  }
+
+  .answer-markdown :is(th, td) {
+    @apply border border-border px-2 py-1.5 align-top;
+  }
+
+  .answer-markdown th {
+    @apply bg-muted;
   }
 }
 

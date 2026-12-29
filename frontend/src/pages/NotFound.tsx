@@ -1,53 +1,15 @@
-import { useLocation } from "react-router-dom";
-import { useEffect } from "react";
-import { Button } from "@/components/ui/button";
-import { ArrowLeft, Home } from "lucide-react";
+﻿import { ArrowLeft } from 'lucide-react';
+import { Link } from 'react-router-dom';
+import { Button } from '@/components/ui/button';
 
-const NotFound = () => {
-  const location = useLocation();
-
-  useEffect(() => {
-    console.error(
-      "404 Error: User attempted to access non-existent route:",
-      location.pathname
-    );
-  }, [location.pathname]);
-
-  return (
-    <div className="min-h-screen bg-gradient-to-br from-background to-muted flex items-center justify-center px-6">
-      <div className="text-center max-w-md mx-auto">
-        <div className="w-24 h-24 bg-primary/10 rounded-full flex items-center justify-center mx-auto mb-8">
-          <span className="text-4xl font-bold text-primary">404</span>
-        </div>
-        
-        <h1 className="text-3xl font-bold text-foreground mb-4">
-          Page Not Found
-        </h1>
-        
-        <p className="text-muted-foreground mb-8 leading-relaxed">
-          The page you're looking for doesn't exist or has been moved.
-        </p>
-        
-        <div className="flex flex-col sm:flex-row gap-4 justify-center">
-          <Button
-            onClick={() => window.history.back()}
-            variant="outline"
-            className="flex items-center gap-2"
-          >
-            <ArrowLeft className="h-4 w-4" />
-            Go Back
-          </Button>
-          
-          <Button asChild className="flex items-center gap-2">
-            <a href="/">
-              <Home className="h-4 w-4" />
-              Return Home
-            </a>
-          </Button>
-        </div>
-      </div>
-    </div>
-  );
-};
+const NotFound = () => (
+  <main id="main-content" className="mx-auto w-full max-w-4xl flex-1 px-5 py-16 sm:px-8">
+    <h1 className="display-serif text-5xl leading-none tracking-tight sm:text-6xl">Page not found</h1>
+    <p className="mt-4 text-sm leading-relaxed text-muted-foreground">Check the address or return to the home page.</p>
+    <Button asChild className="mt-6 gap-2 rounded-full">
+      <Link to="/"><ArrowLeft className="size-4" aria-hidden="true" /> Return home</Link>
+    </Button>
+  </main>
+);
 
 export default NotFound;
