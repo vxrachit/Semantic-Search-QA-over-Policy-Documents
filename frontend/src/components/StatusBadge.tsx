@@ -1,66 +1,52 @@
-import { useState, useEffect } from 'react';
-import { Badge } from '@/components/ui/badge';
-import { CheckCircle, XCircle, Loader2 } from 'lucide-react';
+﻿import { useEffect, useState } from 'react';
+import { Loader2, RefreshCw } from 'lucide-react';
+import { Button } from '@/components/ui/button';
 
-interface StatusBadgeProps {
-  onStatusChange?: (isHealthy: boolean) => void;
-}
-
-const StatusBadge = ({ onStatusChange }: StatusBadgeProps) => {
-  const [status, setStatus] = useState<'checking' | 'healthy' | 'unhealthy'>('checking');
-
-  const checkHealth = async () => {
-    setStatus('checking');
-    try {
-      const response = await fetch(`${import.meta.env.VITE_API_URL}/health`);
-      const data = await response.json();
-      const isHealthy = response.ok && data.status === 'ok';
-      setStatus(isHealthy ? 'healthy' : 'unhealthy');
-      onStatusChange?.(isHealthy);
-    } catch (error) {
-      setStatus('unhealthy');
-      onStatusChange?.(false);
-    }
-  };
+const StatusBadge = () => {
+  const [status, setStatus] = useState<'checking' | 'ready' | 'unavailable'>('checking');
+  const [attempt, setAttempt] = useState(0);
 
   useEffect(() => {
-    checkHealth();
-    // REMOVE: interval for periodic health checks
-  }, []);
-
-  const getStatusProps = () => {
-    switch (status) {
-      case 'checking':
-        return {
-          variant: 'secondary' as const,
-          icon: Loader2,
-          text: 'Checking Backend...',
-          className: 'bg-muted text-muted-foreground border-border'
-        };
-      case 'healthy':
-        return {
-          variant: 'default' as const,
-          icon: CheckCircle,
-          text: 'Backend is Live ✅',
-          className: 'bg-success-bg text-success border-success/20'
-        };
-      case 'unhealthy':
-        return {
-          variant: 'destructive' as const,
-          icon: XCircle,
-          text: 'Backend Down ❌',
-          className: 'bg-error-bg text-error border-error/20'
-        };
-    }
-  };
-
-  const { icon: Icon, text, className } = getStatusProps();
+    const controller = new AbortController();
+    const checkHealth = async () => {
+      try {
+        const response = await fetch(`${import.meta.env.VITE_API_URL ?? ''}/ready`, { signal: controller.signal });
+        const data = await response.json();
+        if (!controller.signal.aborted) setStatus(response.ok && data.status === 'ok' ? 'ready' : 'unavailable');
+      } catch {
+        if (!controller.signal.aborted) setStatus('unavailable');
+      }
+    };
+    void checkHealth();
+    return () => controller.abort();
+  }, [attempt]);
 
   return (
-    <Badge className={`flex items-center gap-2 px-3 py-1 ${className}`}>
-      <Icon className={`h-4 w-4 ${status === 'checking' ? 'animate-spin' : ''}`} />
-      {text}
-    </Badge>
+    <div className="flex items-center gap-1">
+      <span aria-live="polite" className="flex items-center gap-2 rounded-full border border-border bg-card px-3 py-1.5 text-xs font-medium">
+        {status === 'checking' ? (
+          <Loader2 className="size-3 animate-spin text-muted-foreground" aria-hidden="true" />
+        ) : (
+          <span className={`size-2 rounded-full ${status === 'ready' ? 'bg-success' : 'bg-warning'}`} aria-hidden="true" />
+        )}
+        {status === 'checking' ? 'Checking API' : status === 'ready' ? 'API ready' : 'API unavailable'}
+      </span>
+      {status === 'unavailable' && (
+        <Button
+          type="button"
+          size="icon"
+          variant="ghost"
+          className="size-8 rounded-full"
+          aria-label="Retry API status"
+          onClick={() => {
+            setStatus('checking');
+            setAttempt(count => count + 1);
+          }}
+        >
+          <RefreshCw className="size-3.5" aria-hidden="true" />
+        </Button>
+      )}
+    </div>
   );
 };
 

@@ -1,231 +1,136 @@
-import { useState, useRef } from 'react';
+﻿import { useRef, useState, type FormEvent } from 'react';
+import { Archive, CheckCircle2, FileText, Loader2, UploadCloud, X } from 'lucide-react';
 import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
-import { Label } from '@/components/ui/label';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
-import { Upload, FileText, X, Loader2, CheckCircle } from 'lucide-react';
-import { useToast } from '@/hooks/use-toast';
-
-interface IngestResponse {
-  status: string;
-  chunks: number;
-}
+import { getBrowserUserId } from '@/lib/browser-user-id';
 
 const FileIngestForm = () => {
-  const [userId, setUserId] = useState('');
   const [files, setFiles] = useState<File[]>([]);
   const [isUploading, setIsUploading] = useState(false);
   const [dragActive, setDragActive] = useState(false);
-  const fileInputRef = useRef<HTMLInputElement>(null);
-  const { toast } = useToast();
+  const [error, setError] = useState('');
+  const [indexed, setIndexed] = useState('');
+  const fileInput = useRef<HTMLInputElement>(null);
 
-  const handleDrag = (e: React.DragEvent) => {
-    e.preventDefault();
-    e.stopPropagation();
-    if (e.type === "dragenter" || e.type === "dragover") {
-      setDragActive(true);
-    } else if (e.type === "dragleave") {
-      setDragActive(false);
+  const addFiles = (selection: FileList) => {
+    const chosen = Array.from(selection);
+    const pdfs = chosen.filter(file => file.type === 'application/pdf' || /\.pdf$/i.test(file.name));
+    setError(pdfs.length < chosen.length ? 'Only PDF files can be added.' : '');
+    if (pdfs.length > 0) {
+      setIndexed('');
+      setFiles(current => [...current, ...pdfs]);
     }
   };
 
-  const handleDrop = (e: React.DragEvent) => {
-    e.preventDefault();
-    e.stopPropagation();
-    setDragActive(false);
-    
-    const droppedFiles = Array.from(e.dataTransfer.files).filter(
-      file => file.type === 'application/pdf'
-    );
-    
-    if (droppedFiles.length > 0) {
-      setFiles(prev => [...prev, ...droppedFiles]);
-    } else {
-      toast({
-        title: "Invalid files",
-        description: "Please upload only PDF files.",
-        variant: "destructive",
-      });
-    }
-  };
-
-  const handleFileSelect = (e: React.ChangeEvent<HTMLInputElement>) => {
-    if (e.target.files) {
-      const selectedFiles = Array.from(e.target.files).filter(
-        file => file.type === 'application/pdf'
-      );
-      setFiles(prev => [...prev, ...selectedFiles]);
-    }
-  };
-
-  const removeFile = (index: number) => {
-    setFiles(prev => prev.filter((_, i) => i !== index));
-  };
-
-  const handleSubmit = async (e: React.FormEvent) => {
-    e.preventDefault();
-    
-    if (!userId.trim()) {
-      toast({
-        title: "User ID required",
-        description: "Please enter a user ID.",
-        variant: "destructive",
-      });
-      return;
-    }
-
-    if (files.length === 0) {
-      toast({
-        title: "No files selected",
-        description: "Please select at least one PDF file.",
-        variant: "destructive",
-      });
-      return;
-    }
-
+  const handleSubmit = async (event: FormEvent) => {
+    event.preventDefault();
+    if (!files.length || isUploading) return;
     setIsUploading(true);
+    setError('');
+    setIndexed('');
 
     try {
-      const formData = new FormData();
-      formData.append('user_id', userId);
-      files.forEach(file => formData.append('files', file));
-
-      const response = await fetch(`${import.meta.env.VITE_API_URL}/ingest`, {
-        method: 'POST',
-        body: formData,
-      });
-
-      const data: IngestResponse = await response.json();
-
-      if (response.ok && data.status === 'ingested') {
-        toast({
-          title: "Files ingested successfully! ✅",
-          description: `Processed ${data.chunks} chunks from ${files.length} file(s).`,
-        });
-        setFiles([]);
-        setUserId('');
-      } else {
-        throw new Error('Ingestion failed');
+      const body = new FormData();
+      body.append('user_id', getBrowserUserId());
+      files.forEach(file => body.append('files', file));
+      const response = await fetch(`${import.meta.env.VITE_API_URL ?? ''}/ingest`, { method: 'POST', body });
+      const data = await response.json().catch(() => null);
+      if (!response.ok || data?.status !== 'ingested') {
+        throw new Error(typeof data?.detail === 'string' ? data.detail : 'Unable to index the selected files.');
       }
-    } catch (error) {
-      toast({
-        title: "Upload failed",
-        description: "Unable to extract text from the uploaded files. Please try again.",
-        variant: "destructive",
-      });
+      setIndexed(`Indexed ${files.length} ${files.length === 1 ? 'PDF' : 'PDFs'} · ${data.chunks} passages`);
+      setFiles([]);
+    } catch (uploadError) {
+      setError(uploadError instanceof Error ? uploadError.message : 'Unable to index the selected files.');
     } finally {
       setIsUploading(false);
     }
   };
 
   return (
-    <Card className="shadow-lg border-0">
-      <CardHeader>
-        <CardTitle className="flex items-center gap-2">
-          <Upload className="h-5 w-5 text-primary" />
-          File Ingestion
+    <Card className="rounded-2xl shadow-none">
+      <CardHeader className="p-5 pb-4">
+        <CardTitle className="flex items-center gap-2 text-base font-semibold">
+          <Archive className="size-[17px] text-primary" aria-hidden="true" />
+          Documents
         </CardTitle>
-        <CardDescription>
-          Upload PDF files to ingest into the knowledge base
-        </CardDescription>
+        <CardDescription>Up to 3 PDFs, 3 MB each, 5 MB total, and 20 pages per file.</CardDescription>
       </CardHeader>
-      <CardContent>
-        <form onSubmit={handleSubmit} className="space-y-6">
-          <div className="space-y-2">
-            <Label htmlFor="userId">User ID</Label>
-            <Input
-              id="userId"
-              type="text"
-              placeholder="Enter your user ID"
-              value={userId}
-              onChange={(e) => setUserId(e.target.value)}
-              disabled={isUploading}
-              className="bg-input border-input-border"
-            />
-          </div>
-
-          <div className="space-y-4">
-            <Label>PDF Files</Label>
-            
-            {/* Drag and Drop Area */}
-            <div
-              className={`border-2 border-dashed rounded-lg p-8 text-center transition-colors ${
-                dragActive
-                  ? 'border-primary bg-accent'
-                  : 'border-muted-foreground/25 hover:border-primary/50'
-              }`}
-              onDragEnter={handleDrag}
-              onDragLeave={handleDrag}
-              onDragOver={handleDrag}
-              onDrop={handleDrop}
-              onClick={() => fileInputRef.current?.click()}
-            >
-              <Upload className="mx-auto h-12 w-12 text-muted-foreground mb-4" />
-              <p className="text-lg font-medium text-foreground mb-2">
-                Drop PDF files here or click to browse
-              </p>
-              <p className="text-sm text-muted-foreground">
-                Supports multiple PDF files
-              </p>
-              <input
-                ref={fileInputRef}
-                type="file"
-                multiple
-                accept=".pdf"
-                onChange={handleFileSelect}
-                className="hidden"
-                disabled={isUploading}
-              />
-            </div>
-
-            {/* Selected Files */}
-            {files.length > 0 && (
-              <div className="space-y-2">
-                <p className="text-sm font-medium">Selected Files:</p>
-                {files.map((file, index) => (
-                  <div
-                    key={index}
-                    className="flex items-center justify-between p-3 bg-muted rounded-lg"
-                  >
-                    <div className="flex items-center gap-2">
-                      <FileText className="h-4 w-4 text-primary" />
-                      <span className="text-sm font-medium">{file.name}</span>
-                      <span className="text-xs text-muted-foreground">
-                        ({(file.size / 1024 / 1024).toFixed(2)} MB)
-                      </span>
-                    </div>
-                    <Button
-                      type="button"
-                      variant="ghost"
-                      size="sm"
-                      onClick={() => removeFile(index)}
-                      disabled={isUploading}
-                    >
-                      <X className="h-4 w-4" />
-                    </Button>
-                  </div>
-                ))}
-              </div>
-            )}
-          </div>
-
-          <Button
-            type="submit"
-            disabled={isUploading || !userId.trim() || files.length === 0}
-            className="w-full"
+      <CardContent className="p-5 pt-0">
+        <form onSubmit={handleSubmit} className="space-y-4">
+          <button
+            type="button"
+            disabled={isUploading}
+            onClick={() => fileInput.current?.click()}
+            onDragOver={event => {
+              event.preventDefault();
+              if (!isUploading) setDragActive(true);
+            }}
+            onDragLeave={event => {
+              if (!(event.relatedTarget instanceof Node) || !event.currentTarget.contains(event.relatedTarget)) {
+                setDragActive(false);
+              }
+            }}
+            onDrop={event => {
+              event.preventDefault();
+              setDragActive(false);
+              if (!isUploading) addFiles(event.dataTransfer.files);
+            }}
+            className={`flex min-h-32 w-full flex-col items-center justify-center rounded-xl border border-dashed px-4 py-5 text-center transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-60 ${
+              dragActive ? 'border-primary bg-accent' : 'border-border bg-background hover:border-primary/60 hover:bg-accent'
+            }`}
           >
-            {isUploading ? (
-              <>
-                <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                Processing...
-              </>
-            ) : (
-              <>
-                <CheckCircle className="mr-2 h-4 w-4" />
-                Ingest Files
-              </>
-            )}
+            <UploadCloud className="mb-2 size-5 text-primary" aria-hidden="true" />
+            <span className="text-sm font-semibold">Drop PDFs here</span>
+            <span className="mt-1 text-xs text-muted-foreground">or browse files</span>
+          </button>
+          <input
+            ref={fileInput}
+            type="file"
+            multiple
+            accept=".pdf,application/pdf"
+            className="hidden"
+            disabled={isUploading}
+            onChange={event => {
+              if (event.currentTarget.files) addFiles(event.currentTarget.files);
+              event.currentTarget.value = '';
+            }}
+          />
+          {files.length > 0 && (
+            <ul aria-label="Selected PDFs" className="space-y-2">
+              {files.map((file, index) => (
+                <li key={`${file.name}-${index}`} className="flex items-center gap-2 rounded-lg border bg-background p-2.5">
+                  <FileText className="size-4 shrink-0 text-primary" aria-hidden="true" />
+                  <div className="min-w-0 flex-1">
+                    <p className="truncate text-xs font-medium" title={file.name}>{file.name}</p>
+                    <p className="text-xs text-muted-foreground">{(file.size / 1024 / 1024).toFixed(2)} MB</p>
+                  </div>
+                  <Button
+                    type="button"
+                    size="icon"
+                    variant="ghost"
+                    className="size-7"
+                    aria-label={`Remove ${file.name}`}
+                    disabled={isUploading}
+                    onClick={() => setFiles(current => current.filter((_, position) => index !== position))}
+                  >
+                    <X className="size-3.5" aria-hidden="true" />
+                  </Button>
+                </li>
+              ))}
+            </ul>
+          )}
+          <Button type="submit" variant="secondary" disabled={isUploading || !files.length} className="w-full gap-2">
+            {isUploading && <Loader2 className="size-4 animate-spin" aria-hidden="true" />}
+            {isUploading ? 'Indexing PDFs…' : 'Index PDFs'}
           </Button>
+          {error && <p role="alert" className="text-sm leading-relaxed text-destructive">{error}</p>}
+          {indexed && (
+            <p role="status" className="flex items-center gap-1.5 text-xs font-medium text-success">
+              <CheckCircle2 className="size-4 shrink-0" aria-hidden="true" />
+              {indexed}
+            </p>
+          )}
         </form>
       </CardContent>
     </Card>

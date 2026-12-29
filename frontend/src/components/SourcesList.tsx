@@ -1,90 +1,36 @@
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
-import { Badge } from '@/components/ui/badge';
-import { FileText, ExternalLink } from 'lucide-react';
+﻿import { BookOpen } from 'lucide-react';
+import type { Source } from '@/lib/chat-history';
 
-interface Source {
-  doc_name: string;
-  page: number;
-  score: number;
-  preview: string;
-}
-
-interface SourcesListProps {
-  sources: Source[];
-}
-
-const SourcesList = ({ sources }: SourcesListProps) => {
-  const getScoreColor = (score: number) => {
-    if (score >= 0.8) return 'bg-success-bg text-success border-success/20';
-    if (score >= 0.6) return 'bg-warning-bg text-warning border-warning/20';
-    return 'bg-muted text-muted-foreground border-border';
-  };
-
-  const formatScore = (score: number) => {
-    return `${(score * 100).toFixed(1)}%`;
-  };
-
-  return (
-    <Card className="shadow-lg border-0">
-      <CardHeader>
-        <CardTitle className="flex items-center gap-2">
-          <FileText className="h-5 w-5 text-primary" />
-          Sources
-          <Badge variant="secondary" className="ml-auto">
-            {sources.length} found
-          </Badge>
-        </CardTitle>
-        <CardDescription>
-          Relevant document excerpts that informed the answer
-        </CardDescription>
-      </CardHeader>
-      <CardContent>
-        <div className="space-y-4">
-          {sources.map((source, index) => (
-            <div
-              key={index}
-              className="p-4 bg-muted/50 rounded-lg border border-border/50 hover:border-primary/20 transition-colors"
+const SourcesList = ({ sources, turnId, scoreLabel = 'Score' }: { sources: Source[]; turnId: string; scoreLabel?: string }) => (
+  <section className="mt-7 border-t border-border pt-4" aria-label="Source citations">
+      <h3 className="mb-3 flex items-center gap-2 text-sm font-semibold">
+        <BookOpen className="size-[17px] text-primary" aria-hidden="true" />
+        Sources
+        <span className="ml-auto text-xs font-normal text-muted-foreground">{sources.length} {sources.length === 1 ? 'passage' : 'passages'}</span>
+      </h3>
+      <ol className="divide-y divide-border">
+        {sources.map((source, index) => {
+          const citation = source.citation ?? index + 1;
+          return (
+            <li
+              key={source.chunk_id ?? index}
+              id={`${turnId}-source-${citation}`}
+              tabIndex={-1}
+              className="flex scroll-mt-4 items-start gap-3 py-4 first:pt-1 last:pb-0 target:bg-accent/60"
             >
-              <div className="flex items-start justify-between gap-4 mb-3">
-                <div className="flex items-center gap-2 flex-1">
-                  <FileText className="h-4 w-4 text-muted-foreground shrink-0" />
-                  <div className="min-w-0 flex-1">
-                    <h4 className="font-medium text-foreground truncate">
-                      {source.doc_name}
-                    </h4>
-                    <p className="text-sm text-muted-foreground">
-                      Page {source.page}
-                    </p>
-                  </div>
-                </div>
-                
-                <div className="flex items-center gap-2 shrink-0">
-                  <Badge className={getScoreColor(source.score)}>
-                    {formatScore(source.score)}
-                  </Badge>
-                  <ExternalLink className="h-4 w-4 text-muted-foreground" />
-                </div>
+              <span className="grid min-w-7 place-items-center rounded-md bg-accent px-1.5 py-1 text-xs font-semibold text-primary">
+                {citation}
+              </span>
+              <div className="min-w-0 flex-1">
+                <h4 className="break-words text-sm font-semibold">{source.doc_name}</h4>
+                <p className="mt-1 text-xs text-muted-foreground">Page {source.page} · {scoreLabel} {source.score.toFixed(2)}</p>
+                <p className="mt-2 break-words text-sm leading-relaxed text-muted-foreground">{source.preview}</p>
               </div>
-              
-              <div className="relative">
-                <div className="absolute -left-2 top-0 w-0.5 h-full bg-primary/30 rounded-full"></div>
-                <p className="text-sm text-muted-foreground leading-relaxed pl-3 italic">
-                  "{source.preview}"
-                </p>
-              </div>
-            </div>
-          ))}
-          
-          {sources.length === 0 && (
-            <div className="text-center py-8">
-              <FileText className="mx-auto h-12 w-12 text-muted-foreground/50 mb-3" />
-              <p className="text-muted-foreground">No sources available</p>
-            </div>
-          )}
-        </div>
-      </CardContent>
-    </Card>
-  );
-};
+            </li>
+          );
+        })}
+      </ol>
+  </section>
+);
 
 export default SourcesList;

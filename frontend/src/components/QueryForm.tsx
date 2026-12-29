@@ -1,165 +1,47 @@
-import { useState } from 'react';
+﻿import { useState, type FormEvent } from 'react';
+import { ArrowUpRight, Loader2 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
-import { Search, Loader2, MessageSquare } from 'lucide-react';
-import { useToast } from '@/hooks/use-toast';
-
-interface Source {
-  doc_name: string;
-  page: number;
-  score: number;
-  preview: string;
-}
-
-interface QueryResponse {
-  answer: string;
-  sources: Source[];
-}
-
-interface QueryFormProps {
-  onResults?: (results: QueryResponse) => void;
-}
-
-const QueryForm = ({ onResults }: QueryFormProps) => {
-  const [userId, setUserId] = useState('');
+const QueryForm = ({ busy, onSubmit }: {
+  busy: boolean;
+  onSubmit: (question: string) => Promise<void>;
+}) => {
   const [question, setQuestion] = useState('');
-  const [topK, setTopK] = useState(3);
-  const [isQuerying, setIsQuerying] = useState(false);
-  const { toast } = useToast();
-
-  const handleSubmit = async (e: React.FormEvent) => {
-    e.preventDefault();
-    
-    if (!userId.trim()) {
-      toast({
-        title: "User ID required",
-        description: "Please enter a user ID.",
-        variant: "destructive",
-      });
-      return;
-    }
-
-    if (!question.trim()) {
-      toast({
-        title: "Question required",
-        description: "Please enter a question.",
-        variant: "destructive",
-      });
-      return;
-    }
-
-    setIsQuerying(true);
-
-    try {
-      const response = await fetch(`${import.meta.env.VITE_API_URL}/query`, {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-        },
-        body: JSON.stringify({
-          user_id: userId,
-          question: question,
-          top_k: topK,
-        }),
-      });
-
-      const data: QueryResponse = await response.json();
-
-      if (response.ok && data.answer) {
-        onResults?.(data);
-        toast({
-          title: "Query successful! ✅",
-          description: `Found answer with ${data.sources.length} sources.`,
-        });
-      } else {
-        throw new Error('Query failed');
-      }
-    } catch (error) {
-      toast({
-        title: "Query failed",
-        description: "Failed to query documents. Please try again.",
-        variant: "destructive",
-      });
-    } finally {
-      setIsQuerying(false);
-    }
+  const handleSubmit = async (event: FormEvent) => {
+    event.preventDefault();
+    const prompt = question.trim();
+    if (!prompt || busy) return;
+    setQuestion('');
+    await onSubmit(prompt);
   };
 
   return (
-    <Card className="shadow-lg border-0">
-      <CardHeader>
-        <CardTitle className="flex items-center gap-2">
-          <Search className="h-5 w-5 text-primary" />
-          Query Documents
+    <Card className="shrink-0 rounded-2xl shadow-sm">
+      <CardHeader className="p-4 pb-2 sm:px-5">
+        <CardTitle className="text-base font-semibold">
+          <Label htmlFor="question" className="text-base font-semibold">Ask a question</Label>
         </CardTitle>
-        <CardDescription>
-          Ask questions about your ingested documents
-        </CardDescription>
       </CardHeader>
-      <CardContent>
-        <form onSubmit={handleSubmit} className="space-y-6">
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-            <div className="space-y-2">
-              <Label htmlFor="queryUserId">User ID</Label>
-              <Input
-                id="queryUserId"
-                type="text"
-                placeholder="Enter your user ID"
-                value={userId}
-                onChange={(e) => setUserId(e.target.value)}
-                disabled={isQuerying}
-                className="bg-input border-input-border"
-              />
-            </div>
-            
-            <div className="space-y-2">
-              <Label htmlFor="topK">Top K Results</Label>
-              <Input
-                id="topK"
-                type="number"
-                min="1"
-                max="10"
-                value={topK}
-                onChange={(e) => setTopK(Number(e.target.value))}
-                disabled={isQuerying}
-                className="bg-input border-input-border"
-              />
-            </div>
+      <CardContent className="p-4 pt-0 sm:px-5">
+        <form onSubmit={handleSubmit} className="space-y-3">
+          <Textarea
+            id="question"
+            placeholder="What are the main requirements in this document?"
+            value={question}
+            maxLength={4000}
+            onChange={event => setQuestion(event.target.value)}
+            disabled={busy}
+            rows={2}
+            className="min-h-16 resize-y bg-background leading-relaxed"
+          />
+          <div className="flex justify-end">
+            <Button type="submit" disabled={busy || !question.trim()} className="gap-2 rounded-full px-5">
+              {busy ? <Loader2 className="size-4 animate-spin" aria-hidden="true" /> : <ArrowUpRight className="size-4" aria-hidden="true" />}
+              {busy ? 'Searching…' : 'Send question'}
+            </Button>
           </div>
-
-          <div className="space-y-2">
-            <Label htmlFor="question">Question</Label>
-            <Textarea
-              id="question"
-              placeholder="Ask a question about your documents..."
-              value={question}
-              onChange={(e) => setQuestion(e.target.value)}
-              disabled={isQuerying}
-              rows={4}
-              className="bg-input border-input-border resize-none"
-            />
-          </div>
-
-          <Button
-            type="submit"
-            disabled={isQuerying || !userId.trim() || !question.trim()}
-            className="w-full"
-          >
-            {isQuerying ? (
-              <>
-                <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                Searching...
-              </>
-            ) : (
-              <>
-                <MessageSquare className="mr-2 h-4 w-4" />
-                Ask Question
-              </>
-            )}
-          </Button>
         </form>
       </CardContent>
     </Card>
