@@ -1,0 +1,72 @@
+services:
+  elasticsearch:
+    image: docker.elastic.co/elasticsearch/elasticsearch:9.6.0
+    restart: unless-stopped
+    environment:
+      discovery.type: single-node
+      xpack.license.self_generated.type: basic
+      xpack.security.enabled: "true"
+      xpack.security.autoconfiguration.enabled: "false"
+      xpack.security.http.ssl.enabled: "false"
+      xpack.ml.enabled: "false"
+      ELASTIC_PASSWORD: ${ELASTICSEARCH_PASSWORD:?Set ELASTICSEARCH_PASSWORD in .env}
+      ES_JAVA_OPTS: "-Xms512m -Xmx512m"
+    mem_limit: 2g
+    volumes:
+      - es-data:/usr/share/elasticsearch/data
+    networks:
+      - search
+    healthcheck:
+      test: ["CMD-SHELL", "curl -fsS -u \"elastic:$$ELASTIC_PASSWORD\" 'http://localhost:9200/_cluster/health?wait_for_status=yellow&timeout=3s' >/dev/null"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+
+  api:
+    build: .
+    restart: unless-stopped
+    mem_limit: 512m
+    environment:
+      ZILLIZ_URI: ${ZILLIZ_URI:-}
+      ZILLIZ_TOKEN: ${ZILLIZ_TOKEN:-}
+      ZILLIZ_COLLECTION: ${ZILLIZ_COLLECTION:-chatqa_chunks_v1}
+      ELASTICSEARCH_URL: http://elasticsearch:9200
+      ELASTICSEARCH_USERNAME: elastic
+      ELASTICSEARCH_PASSWORD: ${ELASTICSEARCH_PASSWORD:?Set ELASTICSEARCH_PASSWORD in .env}
+      ELASTICSEARCH_INDEX: ${ELASTICSEARCH_INDEX:-chatqa-chunks-v1}
+      GOOGLE_API_KEY: ${GOOGLE_API_KEY:-}
+      GEMINI_MODEL: ${GEMINI_MODEL:-gemini-3.5-flash-lite}
+      CORS_ORIGINS: ${CORS_ORIGINS-}
+      MAX_PDF_MB: ${MAX_PDF_MB:-3}
+      MAX_UPLOAD_MB: ${MAX_UPLOAD_MB:-5}
+      MAX_PDF_PAGES: ${MAX_PDF_PAGES:-20}
+      EMBED_DIR: /opt/minilm
+    networks:
+      - search
+      - default
+    depends_on:
+      elasticsearch:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "python", "-c", "from urllib.request import urlopen; urlopen('http://127.0.0.1:8000/health', timeout=3).close()"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+
+  web:
+    build:
+      context: .
+      dockerfile: Dockerfile.web
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:8080:80"
+    depends_on:
+      api:
+        condition: service_healthy
+
+networks:
+  search:
+    internal: true
+
+volumes:
+  es-data:

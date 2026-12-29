@@ -1,20 +1,37 @@
 services:
   - type: web
-    name: policy-qa
-    env: python
+    name: chatqa-api
+    runtime: docker
     plan: free
-    buildCommand: pip install -r requirements.txt
-    startCommand: uvicorn app.main:app --host 0.0.0.0 --port $PORT
+    dockerfilePath: ./Dockerfile
+    healthCheckPath: /health
+    autoDeployTrigger: "off"
     envVars:
-      - key: GOOGLE_API_KEY
+      - key: KEYWORD_BACKEND
+        value: opensearch
+      - key: TRUST_RENDER_CLIENT_IP
+        value: "true"
+      - key: ZILLIZ_URI
         sync: false
-      - key: SUPABASE_URL
+      - key: ZILLIZ_TOKEN
         sync: false
-      - key: SUPABASE_KEY
+      - key: BONSAI_URL
         sync: false
-      - key: GEMINI_MODEL
-        value: gemini-2.0-flash
-      - key: EMBED_MODEL
-        value: sentence-transformers/all-MiniLM-L6-v2
-      - key: EMBED_DIM
-        value: "384"
+      - key: CORS_ORIGINS
+        sync: false
+  - type: web
+    name: chatqa-ui
+    runtime: static
+    rootDir: frontend
+    buildCommand: npm ci && npm run build
+    staticPublishPath: ./dist
+    autoDeployTrigger: "off"
+    envVars:
+      - key: NODE_VERSION
+        value: "22.22.0"
+      - key: VITE_API_URL
+        sync: false
+    routes:
+      - type: rewrite
+        source: /*
+        destination: /index.html
