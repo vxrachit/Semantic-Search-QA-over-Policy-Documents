@@ -1,0 +1,19 @@
+# ChatQA
+
+> Semantic search and cited question-answering workspace over public PDF documents, combining dense vector retrieval, BM25 keyword search, and Reciprocal Rank Fusion (RRF).
+
+ChatQA lets users upload PDFs with selectable text, ask natural-language questions, and verify every answer against page-level source excerpts, similarity scores, and retrieval pipeline timings.
+
+## Main Pages
+
+- [Home](https://vxrachit.is-a.dev/): Overview of ChatQA's hybrid retrieval pipeline, inline citations, and workspace features.
+- [Workspace](https://vxrachit.is-a.dev/workspace): Interactive PDF upload, search settings (Hybrid, Dense, BM25, Top-K), Q&A transcript, pipeline inspector, and Markdown/JSON chat export.
+- [About](https://vxrachit.is-a.dev/about): How ChatQA indexes passages and generates or extracts grounded answers.
+- [Contact](https://vxrachit.is-a.dev/contact): Report bugs or reach out via GitHub issues or `mail@vxrachit.is-a.dev`.
+- [Privacy Policy](https://vxrachit.is-a.dev/privacy): Details on browser storage, uploaded PDFs, and optional session Gemini keys.
+- [Usage Policy](https://vxrachit.is-a.dev/usage-policy): Guidelines for public document uploads and demo rate limits.
+
+## Discovery & Source
+
+- [ARD Manifest](https://vxrachit.is-a.dev/.well-known/ard.json): Agentic Resource Discovery catalog for ChatQA.
+- [GitHub Repository](https://github.com/vxrachit/Semantic-Search-QA-over-Policy-Documents): Source code for both the React frontend and FastAPI RAG backend.

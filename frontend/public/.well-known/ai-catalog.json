@@ -1,0 +1,21 @@
+{
+  "specVersion": "1.0",
+  "host": {
+    "displayName": "ChatQA",
+    "identifier": "did:web:vxrachit.is-a.dev"
+  },
+  "entries": [
+    {
+      "identifier": "urn:air:vxrachit.is-a.dev:web:chatqa-workspace",
+      "displayName": "ChatQA Document Search & QA Workspace",
+      "type": "text/html",
+      "url": "https://vxrachit.is-a.dev/workspace",
+      "description": "Interactive web workspace for uploading public PDFs and running hybrid (dense vector + BM25 + RRF) semantic search and cited question answering.",
+      "representativeQueries": [
+        "Upload a policy PDF and index its pages for semantic search",
+        "Ask a question over indexed policy documents and return cited page excerpts",
+        "Export ChatQA conversation history as Markdown or JSON"
+      ]
+    }
+  ]
+}
